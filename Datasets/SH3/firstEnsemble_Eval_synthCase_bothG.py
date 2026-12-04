@@ -10,7 +10,7 @@ import pandas as pd
 varName = "radiusin"
 
 input_file = "synthetic_cases_isoD_"+varName+".txt"
-output_file = "models_output_bothG_isoD_"+varName+".txt"
+output_file = "first_eval/models_output_bothG_isoD_"+varName+".txt"
 
 class SimpleDNN(nn.Module):
     def __init__(self):
