@@ -1,0 +1,2 @@
+models_output_bothG_isoD_2v_n6.txt filter=lfs diff=lfs merge=lfs -text
+synthetic_cases_isoD_2v_n6.txt filter=lfs diff=lfs merge=lfs -text
