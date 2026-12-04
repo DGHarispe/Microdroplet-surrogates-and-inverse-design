@@ -1,2 +1,2 @@
-# microdroplet-surrogates-and-inverse-design
+# Microdroplet Surrogates and Inverse Design
 Scripts and datasets used in the "Microdroplet Generator Surrogate Enhancement and Inverse Design Through an Uncertainty-Guided Framework" study to reproduce the results.
