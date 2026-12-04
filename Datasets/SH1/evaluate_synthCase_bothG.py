@@ -6,8 +6,11 @@ import torch.nn as nn
 import pandas as pd
 
 
-#input_file = "synthetic_cases_1.txt"
 varName = "Cout"
+#varName = "Win"
+#varName = "muout"
+#varName = "muin"
+#varName = "radiusin"
 
 input_file = "synthetic_cases_isoD_"+varName+".txt"
 output_file = "models_output_bothG_isoD_"+varName+".txt"
