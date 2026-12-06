@@ -2,14 +2,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Load data
-file2 = "../../Datasets/S1/models_output_bothG.txt"
-df2 = pd.read_csv(file2, sep="\t")
+file1 = "../../Datasets/S1/models_output_bothG.txt"
+df2 = pd.read_csv(file1, sep="\t")
 
-# Extract votes
 votes = df2["Max_Votes"].dropna().astype(int)
 
-# Count occurrences
 counts = votes.value_counts().sort_index()
 
 print("Vote distribution (counts):")

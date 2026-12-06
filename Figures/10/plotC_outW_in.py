@@ -6,7 +6,6 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import LogLocator, LogFormatterMathtext, ScalarFormatter
 from matplotlib.ticker import FuncFormatter
 
-# CONFIG
 use_cv = True
 metric_threshold = 20
 
@@ -29,10 +28,7 @@ else:
     metric_series = df2["Std"]
     metric_name = "Std"
 
-#vmin, vmax = metric_series.min(), metric_series.max()
 vmin, vmax = metric_threshold, metric_series.max()
-
-#vmax = 0.52
 
 metric_map = dict(zip(df2["Case"], metric_series))
 df1["Uncertainty"] = df1["Case"].map(metric_map)
@@ -40,14 +36,12 @@ df1["Uncertainty"] = df1["Case"].map(metric_map)
 df1_sub = df1.copy()
 uncertainty_sub = df1_sub["Uncertainty"]
 
-# FILTER HIGH UNCERTAINTY
 mask = uncertainty_sub > metric_threshold
 
 x = df1_sub["C_out"].astype(float).values
 y = df1_sub["W_in"].astype(float).values
 c = uncertainty_sub.values
 
-# colormap
 cmap = mcolors.LinearSegmentedColormap.from_list("blue_yellow", ["darkslateblue", "yellow"])
 norm = mcolors.Normalize(vmin=vmin, vmax=vmax)
 
@@ -87,10 +81,6 @@ plt.ylabel(r"$\mathscr{W}_{in}$")
 
 plt.xscale("log")
 plt.yscale("log")
-
-#plt.gca().xaxis.set_major_locator(LogLocator(base=10.0, subs=(1.0,)))
-#plt.gca().xaxis.set_minor_formatter(plt.NullFormatter())
-#plt.gca().xaxis.set_major_formatter(LogFormatterMathtext())
 
 plt.gca().xaxis.set_major_locator(LogLocator(base=10.0, subs=(1.0, 2.0, 5.0)))
 plt.gca().xaxis.set_minor_formatter(plt.NullFormatter())

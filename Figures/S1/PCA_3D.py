@@ -8,7 +8,7 @@ import matplotlib.cm as cm
 from matplotlib.lines import Line2D
 
 
-improve_visuals = False		#makes unanimous samples less visible.
+improve_visuals = False		#makes unanimously voted samples less visible.
 
 df_syn = pd.read_csv("../../Datasets/S1/synthetic_cases_1.txt", sep="\t")
 df_out = pd.read_csv("../../Datasets/S1/models_output_bothG.txt", sep="\t")
@@ -18,19 +18,14 @@ df = pd.merge(df_syn, df_out, on="Case")
 feature_cols = [col for col in df_syn.columns if col != "Case"]
 X = df[feature_cols].values
 
-# Standardize
 scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
 
-# PCA (3D)
 pca = PCA(n_components=3)
 X_pca = pca.fit_transform(X_scaled)
 
 print("Explained variance ratio:", pca.explained_variance_ratio_)
 print("Total variance captured:", np.sum(pca.explained_variance_ratio_))
-
-#########################
-# Color + intensity mapping
 
 intensity = (df["Max_Votes"].values - 10) / (20 - 10)
 
@@ -40,14 +35,11 @@ colormaps = {
     2: cm.Reds
 }
 
-# Condition: only color if Max_Votes < 8
 mask = df["Max_Votes"].values < 20
 
-# Default color (e.g., light gray, semi-transparent)
 default_color = (0.7, 0.7, 0.7, 0.1)
 
 if improve_visuals:
-    # Nonlinear contrast
     gamma = 0.1
     intensity = intensity ** gamma
     colors = np.array([
@@ -61,13 +53,8 @@ else:
         colormaps[cls](inten) for cls, inten in zip(df["Consensus_Class"], intensity)
     ])
 
-######################
-
-# Encode intensity in size
-#sizes = 10 + 40 * intensity
 sizes = np.where(mask, 10 + 40 * intensity, 8)
 
-# Plot (3D)
 fig = plt.figure(figsize=(7, 6))
 
 plt.rcParams.update({

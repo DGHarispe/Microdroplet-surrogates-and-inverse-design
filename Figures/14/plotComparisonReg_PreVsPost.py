@@ -6,15 +6,12 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import LogLocator, LogFormatterMathtext
 from matplotlib.ticker import FuncFormatter
 
-# Set the columns to plot
 x_col = 'C_out'
 y_col = 'W_in'
 status_col = 'Status'
 
 files = ['comparisonReg_PreVsPost.txt']
 
-# Status -> (color, label)
-# NOTE: your mapping listed 2 twice; assuming -2 = bad
 status_map = {
      2: ('#1a9850', 'Fixed'),
      1: ('#a6d96a', 'Unaffected'),
@@ -22,7 +19,6 @@ status_map = {
     -2: ('#d73027', 'Degraded'),
 }
 
-# Plot
 plt.figure(figsize=(10, 6))
 
 plt.rcParams.update({
@@ -42,7 +38,6 @@ plt.rcParams.update({
 })
 
 for dataFile in files:
-    # Read data from file
     try:
         with open(dataFile, 'r') as f:
             lines = [line.strip().split() for line in f if line.strip()]
@@ -53,7 +48,6 @@ for dataFile in files:
     headers = lines[0]
     data = lines[1:]
 
-    # Get column indexes
     try:
         x_idx = headers.index(x_col)
         y_idx = headers.index(y_col)
@@ -62,7 +56,6 @@ for dataFile in files:
         print(f"Column not found: {e}")
         exit(1)
 
-    # Group points by status
     groups = {s: {'x': [], 'y': []} for s in status_map}
 
     for row in data:
@@ -71,22 +64,19 @@ for dataFile in files:
         try:
             x_val = float(row[x_idx])
             y_val = float(row[y_idx])
-            status = int(float(row[s_idx]))  # tolerate "2.0" style
+            status = int(float(row[s_idx]))
             if x_val > 0 and y_val > 0 and status in groups:
                 groups[status]['x'].append(x_val)
                 groups[status]['y'].append(y_val)
         except ValueError:
             continue
 
-    # Plot each status group with its own color/label
     for status, (color, label) in status_map.items():
         xs = groups[status]['x']
         ys = groups[status]['y']
         if xs:
             plt.scatter(xs, ys, color=color, marker='o', s=60,
                         edgecolors='black', linewidths=0.4, label=label)
-
-# Axis and formatting
 
 plt.xscale("log")
 plt.yscale("log")
@@ -98,10 +88,8 @@ plt.ylabel(r"$\mathscr{W}_{in}$")
 
 plt.gca().xaxis.set_major_locator(LogLocator(base=10.0, subs=(1.0,)))
 
-# 2. Hide the minor sub-tick text labels entirely
 plt.gca().xaxis.set_minor_formatter(plt.NullFormatter())
 
-# 3. Apply the standard mathtext formatter
 plt.gca().xaxis.set_major_formatter(LogFormatterMathtext())
 
 plt.grid(True, which='both', linestyle='--', linewidth=0.5)

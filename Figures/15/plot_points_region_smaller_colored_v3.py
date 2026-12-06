@@ -3,25 +3,14 @@ from matplotlib.ticker import LogLocator, LogFormatterMathtext
 from matplotlib.ticker import FuncFormatter
 import numpy as np
 
-# ==================================================
-# CONFIGURATION
-# ==================================================
-
 x_col = 'C_out'
 y_col = 'W_in'
 color_cols = ['DiffPre', 'DiffPost']   # Δ = DiffPost − DiffPre
 
-#data_file = 'set1_erroresPerc.txt'
-#data_file = 'set1_1.1_erroresPerc.txt'
 data_file = 'set_selected_erroresPerc_test.txt'
 
-# --- color-curve tuning ---
 k      = 1.7    # steepness at the origin (bigger = sharper, smaller = softer)
 pct    = 85     # percentile of |Δ| that sits near saturation
-
-# ==================================================
-# READ DATA
-# ==================================================
 
 try:
     with open(data_file, 'r') as f:
@@ -65,20 +54,12 @@ delta_arr = np.asarray(deltas)
 if len(x_arr) == 0:
     raise RuntimeError('No valid data found.')
 
-# ==================================================
-# COLOR: tanh compression, then standard linear norm
-# ==================================================
-
 vscale = np.percentile(np.abs(delta_arr), pct)
 if vscale == 0:
     vscale = 1.0
 
 # Δ -> z in (-1, 1);  steepness controlled by k
 z = np.tanh(k * delta_arr / vscale)
-
-# ==================================================
-# PLOT
-# ==================================================
 
 plt.rcParams.update({
     'axes.labelsize': 15,
@@ -96,8 +77,8 @@ print(f"Plotting {x_arr.size} points!\n")
 sc = ax.scatter(
     x_arr, y_arr,
     c=z,
-    cmap='RdYlGn_r',      # 0 -> green , 0.5 -> yellow , 1 -> red
-    vmin=-1, vmax=1,      # standard, linear Normalize
+    cmap='RdYlGn_r',      # -1 -> green , 0 -> yellow , 1 -> red
+    vmin=-1, vmax=1,
     marker='o',
     s=60,
     edgecolors='black',
@@ -113,42 +94,27 @@ ax.set_yscale('log')
 
 plt.gca().xaxis.set_major_locator(LogLocator(base=10.0, subs=(1.0,)))
 
-# 2. Hide the minor sub-tick text labels entirely
 plt.gca().xaxis.set_minor_formatter(plt.NullFormatter())
 
-# 3. Apply the standard mathtext formatter
 plt.gca().xaxis.set_major_formatter(LogFormatterMathtext())
 
 ax.set_xlim(0.047, 0.80)
 ax.set_ylim(0.035, 20.0)
 ax.grid(True, which='both', linestyle='--', linewidth=0.5)
 
-# Custom lines
 ax.plot([0.0004, 0.298], [1.8013, 1.8013],
         color='black', linestyle='-', linewidth=3)
 ax.plot([0.298, 0.44], [1.8013, 0.0005],
         color='black', linestyle='-', linewidth=3)
 
-# ==================================================
-# COLORBAR
-# ==================================================
-
 cbar = fig.colorbar(sc, ax=ax, extend='both', fraction=0.05, pad=0.02)
 cbar.set_label(r"$\Delta$")
-
-# Put ticks at meaningful Δ values (the colorbar itself is in z-space).
-# Inverse of z = tanh(k Δ / vscale)  ->  Δ = vscale * arctanh(z) / k
-
-#z_ticks = np.linspace(-0.95, 0.95, 7)
-#delta_ticks = vscale * np.arctanh(z_ticks) / k
 
 delta_ticks = np.array([-10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10])
 z_ticks = np.tanh(k * delta_ticks / vscale)
 
 cbar.set_ticks(z_ticks)
 cbar.set_ticklabels([f'{d:.3g}' for d in delta_ticks])
-#cbar.set_label(r'$\Delta = $ DiffPost $-$ DiffPre'
-#               '\n(negative = improved → green)')
 
 plt.tight_layout()
 plt.show()

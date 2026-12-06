@@ -4,7 +4,6 @@ import numpy as np
 import matplotlib.colors as mcolors
 from scipy.stats import gaussian_kde
 
-# Define the suffixes to iterate over
 suffixes = [
     "Cout",
     "Win",
@@ -13,7 +12,6 @@ suffixes = [
     "radiusin"
 ]
 
-# Map suffixes to LaTeX formatted strings
 label_map = {
     "Cout": r"$\mathscr{C}a_{out}$",
     "Win": r"$\mathscr{W}_{in}$",
@@ -40,18 +38,14 @@ plt.rcParams.update({
     )
 })
 
-# --- INITIALIZE BOTH WINDOWS ---
-# CHANGE 1: fig1 figsize changed from (10, ...) to (8, ...) to match version 2
 fig1, axes1 = plt.subplots(n, 1, figsize=(10, 2.5*n), sharex=False)
-#fig2, axes2 = plt.subplots(n, 1, figsize=(8, 2.5*n), sharex=False)
 
 if n == 1:
     axes1 = [axes1]
     axes2 = [axes2]
 
-fraction_keep_10 = 1.0
+fraction_keep_20 = 1.0
 
-# Helper function to load and process a dataset source
 def process_source_data(file1, file2, suffix, fraction_keep=1.0):
     df1 = pd.read_csv(file1, sep="\t")
     df2 = pd.read_csv(file2, sep="\t")
@@ -90,28 +84,22 @@ def process_source_data(file1, file2, suffix, fraction_keep=1.0):
     return values, disagree_mask, col_to_plot
 
 
-# Loop through subplots and suffixes simultaneously
-#for ax1, ax2, suffix in zip(axes1, axes2, suffixes):
 for ax1, suffix in zip(axes1, suffixes):
-    # --- FILE PATHS FOR SOURCE 1 ---
     file1_src1 = f"../../Datasets/SH3/synthetic_cases_isoD_{suffix}.txt"
     file2_src1 = f"../../Datasets/SH3/first_eval/models_output_bothG_isoD_{suffix}.txt"
 
-    # --- FILE PATHS FOR SOURCE 2 (Update these to match your second dataset naming) ---
     file1_src2 = f"../../Datasets/SH3/synthetic_cases_isoD_{suffix}.txt"
     file2_src2 = f"../../Datasets/SH3/second_eval/models_output_bothG_isoD_{suffix}.txt"
 
-    # Process Source 1
     try:
-        val1, mask_dis1, col1 = process_source_data(file1_src1, file2_src1, suffix, fraction_keep_10)
+        val1, mask_dis1, col1 = process_source_data(file1_src1, file2_src1, suffix, fraction_keep_20)
         has_src1 = True
     except FileNotFoundError as e:
         print(f"[Source 1] Missing data for {suffix}: {e}")
         has_src1 = False
 
-    # Process Source 2
     try:
-        val2, mask_dis2, col2 = process_source_data(file1_src2, file2_src2, suffix, fraction_keep_10)
+        val2, mask_dis2, col2 = process_source_data(file1_src2, file2_src2, suffix, fraction_keep_20)
         has_src2 = True
     except FileNotFoundError as e:
         print(f"[Source 2] Missing data for {suffix}: {e}")
@@ -122,16 +110,12 @@ for ax1, suffix in zip(axes1, suffixes):
         ax2.set_title(f"Missing data for {suffix}")
         continue
 
-    # Determine common x-evaluation range across available sources
     all_vals = []
     if has_src1: all_vals.append(val1)
     if has_src2: all_vals.append(val2)
     combined_vals = np.concatenate(all_vals)
     x_eval = np.linspace(combined_vals.min(), combined_vals.max(), 200)
 
-    # ----------------------------------------------------
-    # --- PLOT SOURCE 1 ---
-    # ----------------------------------------------------
     if has_src1 and val1.std() > 0:
         kde_all1 = gaussian_kde(val1)
         y_all1 = kde_all1(x_eval)
@@ -142,20 +126,12 @@ for ax1, suffix in zip(axes1, suffixes):
             frac1 = mask_dis1.sum() / len(val1)
             y_dis1_scaled = y_dis1 * frac1
 
-            # Window 1: Density Plots (Source 1)
-            # CHANGE 2: disagreement % added to the raw disagreement label
             ax1.plot(x_eval, y_all1, color='black', linestyle='-', linewidth=1.0, label="Density: All")
             ax1.plot(
                 x_eval, y_dis1,
                 color='red', linestyle='-.', linewidth=1.0,
                 label=f"Density: Disagree (Before, ${frac1*100:.1f}\\%$)"
             )
-            # CHANGE 3: scaled curve plot commented out
-            # ax1.plot(x_eval, y_dis1_scaled, color='red', linewidth=2.0, label=f"Disagree Scaled (Src 1, x{frac1:.2f})")
-            # CHANGE 4: scaled curve fill commented out
-            # ax1.fill_between(x_eval, y_dis1_scaled, color='red', alpha=0.15)
-
-            # CHANGE 5: marker at the maximum of the red disagreement density
             max_idx1 = np.argmax(y_dis1)
             ax1.plot(
                 x_eval[max_idx1], y_dis1[max_idx1],
@@ -164,14 +140,7 @@ for ax1, suffix in zip(axes1, suffixes):
                 label=(f"max density = {y_dis1[max_idx1]:.3g}")
             )
 
-            ## Window 2: Probability Plots (Source 1)
-            #prob_dis1 = np.clip(y_dis1_scaled / (y_all1 + 1e-10), 0, 1)
-            #ax2.plot(x_eval, prob_dis1, color='blue', linewidth=2, label="P(Disagree) - Src 1")
-            #ax2.fill_between(x_eval, prob_dis1, color='blue', alpha=0.1)
 
-    # ----------------------------------------------------
-    # --- PLOT SOURCE 2 (ADDED CURVES) ---
-    # ----------------------------------------------------
     if has_src2 and val2.std() > 0:
         kde_all2 = gaussian_kde(val2)
         y_all2 = kde_all2(x_eval)
@@ -182,19 +151,11 @@ for ax1, suffix in zip(axes1, suffixes):
             frac2 = mask_dis2.sum() / len(val2)
             y_dis2_scaled = y_dis2 * frac2
 
-            # Window 1: Overlay Source 2 y_disagree and y_disagree_scaled
-            # CHANGE 2b: disagreement % added to the raw disagreement label
             ax1.plot(
                 x_eval, y_dis2,
                 color='darkorange', linestyle='--', linewidth=1.2,
                 label=f"Density: Disagree (After, ${frac2*100:.1f}\\%$)"
             )
-            # CHANGE 3b: scaled curve plot commented out
-            # ax1.plot(x_eval, y_dis2_scaled, color='darkorange', linestyle='-', linewidth=2.0, label=f"Disagree Scaled (Src 2, x{frac2:.2f})")
-            # CHANGE 4b: scaled curve fill commented out
-            # ax1.fill_between(x_eval, y_dis2_scaled, color='darkorange', alpha=0.15)
-
-            # CHANGE 5b: marker at the maximum of the orange disagreement density
             max_idx2 = np.argmax(y_dis2)
             ax1.plot(
                 x_eval[max_idx2], y_dis2[max_idx2],
@@ -203,29 +164,16 @@ for ax1, suffix in zip(axes1, suffixes):
                 label=(f"max density = {y_dis2[max_idx2]:.3g}")
             )
 
-            ## Window 2: Overlay Source 2 Probability
-            #prob_dis2 = np.clip(y_dis2_scaled / (y_all2 + 1e-10), 0, 1)
-            #ax2.plot(x_eval, prob_dis2, color='purple', linestyle='--', linewidth=2, label="P(Disagree) - Src 2")
-            #ax2.fill_between(x_eval, prob_dis2, color='purple', alpha=0.08)
 
-    # --- AXIS FORMATTING ---
     latex_label = label_map.get(suffix, suffix)
     ax1.set_title(latex_label, fontsize=15)
-    #ax2.set_title(latex_label, fontsize=15)
 
     ax1.set_ylabel("Density")
-    #ax2.set_ylabel("Probability")
 
-    # CHANGE 6 (REVERTED): legend placed OUTSIDE the plot
     ax1.legend(bbox_to_anchor=(1.01, 1.0), fontsize=10, loc="upper left", frameon=False)
-    #ax2.legend(loc="upper right", fontsize='x-small')
-    #ax2.set_ylim(0, 1.05)
 
 fig1.tight_layout(pad=2.0)
-#fig2.tight_layout(pad=3.0)
 
-# CHANGE 7 (REVERTED): right margin back to 0.72 to reserve space for the outside legend
 fig1.subplots_adjust(left=0.1, right=0.72, top=0.94, bottom=0.06)
-#fig2.subplots_adjust(top=0.94)
 
 plt.show()
