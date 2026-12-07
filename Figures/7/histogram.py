@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 file1 = "../../Datasets/S1/models_output_bothG.txt"
+
 df2 = pd.read_csv(file1, sep="\t")
 
 votes = df2["Max_Votes"].dropna().astype(int)
