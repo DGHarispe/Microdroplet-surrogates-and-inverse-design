@@ -1,6 +1,6 @@
 # Microdroplet Surrogates and Inverse Design
 
-Scripts, datasets and pre-trained models for the study **"Microdroplet Generator Surrogate Enhancement and Inverse Design Through an Uncertainty-Guided Framework"**.
+Scripts, datasets and pre-trained models for the paper **"Microdroplet Generator Surrogate Enhancement and Inverse Design Through an Uncertainty-Guided Framework"**.
 
 This repository supports the paper's methodology: high-fidelity Volume-of-Fluid (VOF) simulations of a coaxial micro-droplet generator provide ground-truth data; neural-network (NN) ensembles predict the flow regime (dripping, narrowing jet, widening jet) and the droplet diameter; ensemble disagreement localizes epistemic uncertainty; a physics- and uncertainty-guided enrichment strategy adds targeted simulations; and the enriched ensembles drive a constrained Particle Swarm Optimization (PSO) inverse design.
 
