@@ -25,8 +25,7 @@ class DNN(nn.Module):
 # ---------------- MAIN EXECUTION ----------------
 device = torch.device("cpu")
 
-# 1. CHANGED: Combine models from both groups
-base_dirs = ["grupoA", "grupoB"]
+base_dirs = ["../../Ensembles/Ed1"]
 folders = []
 
 for bd in base_dirs:
@@ -34,16 +33,9 @@ for bd in base_dirs:
         group_folders = sorted([os.path.join(bd, f) for f in os.listdir(bd) if f.isdigit()])
         folders.extend(group_folders)
 
-#input_file = "synthetic_cases_isoD_2v_n3.txt"
-#input_file = "synthetic_cases_v2_forPaper.txt"
-#input_file = "synthetic_cases_isoD_2v_n7.txt"
-input_file = "synthetic_cases_isoD_2v_n6_filtered.txt"
+input_file = "synthetic_cases_isoD_2v_n6.txt"
 
-# 2. CHANGED: Output filename to reflect the combined groups
-#out_file = "models_output_bothG_isoD_2v_n3.txt"
-#out_file = "models_output_bothG_v2_forPaper.txt"
-#out_file = "models_output_bothG_isoD_2v_n7.txt"
-out_file = "models_output_bothG_isoD_2v_n6_filtered.txt"
+out_file = "first_eval/models_output_bothG_isoD_2v_n6.txt"
 
 # 1. LOAD DATA ONCE
 data = np.loadtxt(input_file, skiprows=1)

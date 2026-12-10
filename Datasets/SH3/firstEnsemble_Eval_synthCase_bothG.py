@@ -6,7 +6,10 @@ import torch.nn as nn
 import pandas as pd
 
 
-#input_file = "synthetic_cases_1.txt"
+#varName = "Cout"
+#varName = "Win"
+#varName = "muout"
+#varName = "muin"
 varName = "radiusin"
 
 input_file = "synthetic_cases_isoD_"+varName+".txt"
@@ -110,8 +113,7 @@ def init_model(folder, index):
     X_std_reg = np.load(os.path.join(folder, f"X_std_{index}.npy"))
 
 # -----------------------
-# CHANGED: Combine models from both groups
-base_dirs = ["../grupoA", "../grupoB"]
+base_dirs = ["../../Ensembles/Er1"]
 folders = []
 
 for bd in base_dirs:
