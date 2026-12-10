@@ -5,9 +5,11 @@ import numpy as np
 
 x_col = 'C_out'
 y_col = 'W_in'
-color_cols = ['DiffPre', 'DiffPost']   # Δ = DiffPost − DiffPre
+sim_col = 'sim_diam'
+pre_col = 'pred_ed1'
+post_col = 'pred_ed2'
 
-data_file = 'set_selected_erroresPerc_test.txt'
+data_file = 'cases_sim_vs_preds.txt'
 
 k      = 1.7    # steepness at the origin (bigger = sharper, smaller = softer)
 pct    = 85     # percentile of |Δ| that sits near saturation
@@ -24,26 +26,31 @@ data    = lines[1:]
 try:
     x_idx    = headers.index(x_col)
     y_idx    = headers.index(y_col)
-    pre_idx  = headers.index(color_cols[0])
-    post_idx = headers.index(color_cols[1])
+    sim_idx  = headers.index(sim_col)
+    pre_idx  = headers.index(pre_col)
+    post_idx = headers.index(post_col)
 except ValueError as e:
     raise RuntimeError(f'Column not found: {e}')
 
 x_vals, y_vals, deltas = [], [], []
 
 for row in data:
-    if len(row) <= max(x_idx, y_idx, pre_idx, post_idx):
+    if len(row) <= max(x_idx, y_idx, sim_idx, pre_idx, post_idx):
         continue
     try:
-        x_val  = float(row[x_idx].replace(',', '.'))
-        y_val  = float(row[y_idx].replace(',', '.'))
-        c_pre  = float(row[pre_idx].replace(',', '.'))
-        c_post = float(row[post_idx].replace(',', '.'))
+        x_val    = float(row[x_idx].replace(',', '.'))
+        y_val    = float(row[y_idx].replace(',', '.'))
+        sim_diam = float(row[sim_idx].replace(',', '.'))
+        pred_ed1 = float(row[pre_idx].replace(',', '.'))
+        pred_ed2 = float(row[post_idx].replace(',', '.'))
 
-        if x_val > 0 and y_val > 0:
+        if x_val > 0 and y_val > 0 and sim_diam != 0:
+            diffpre  = abs(100.0 - pred_ed1 * 100.0 / sim_diam)
+            diffpost = abs(100.0 - pred_ed2 * 100.0 / sim_diam)
+
             x_vals.append(x_val)
             y_vals.append(y_val)
-            deltas.append(c_post - c_pre)   # <0 => green , >0 => red
+            deltas.append(diffpost - diffpre)   # <0 => green , >0 => red
     except ValueError:
         continue
 
@@ -66,7 +73,7 @@ plt.rcParams.update({
     'xtick.labelsize': 14,
     'ytick.labelsize': 14,
     'font.size': 10,
-	"text.usetex": True,
+    "text.usetex": True,
     "text.latex.preamble": r"\usepackage[mathscr]{euscript}"
 })
 
@@ -93,9 +100,7 @@ ax.set_xscale('log')
 ax.set_yscale('log')
 
 plt.gca().xaxis.set_major_locator(LogLocator(base=10.0, subs=(1.0,)))
-
 plt.gca().xaxis.set_minor_formatter(plt.NullFormatter())
-
 plt.gca().xaxis.set_major_formatter(LogFormatterMathtext())
 
 ax.set_xlim(0.047, 0.80)

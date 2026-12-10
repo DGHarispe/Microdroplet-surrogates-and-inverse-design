@@ -7,7 +7,7 @@ plt.rcParams.update({
     'xtick.labelsize': 16,
     'ytick.labelsize': 16,
     'font.size': 10,
-    "text.usetex": True, 
+    "text.usetex": True,
     "text.latex.preamble": r"\usepackage[mathscr]{euscript}"
 })
 
@@ -17,22 +17,26 @@ use_cv = False  # True: color by CV; False: color by tanh-compressed Delta
 k = 1.7         # steepness at the origin (bigger = sharper, smaller = softer)
 pct = 85        # percentile of |Delta| that sits near saturation
 
-data = np.loadtxt(
-    "errorDiffsTotal.txt",
-    delimiter="\t",
-    converters=lambda x: x.replace(",", ".")
+# Load file with header and comma decimals
+df = pd.read_csv(
+    "cases_sim_vs_preds.txt",
+    sep="\t",
+    decimal=","
 )
 
-case_number = data[:, 0].astype(int)
+# Last three columns: sim_diam, pred_ed1, pred_ed2
+sim_diam = df.iloc[:, 3].to_numpy(dtype=float)
+pred_ed1 = df.iloc[:, 4].to_numpy(dtype=float)
+pred_ed2 = df.iloc[:, 5].to_numpy(dtype=float)
 
-# Second and third columns = DiffPre and DiffPost
-col1 = data[:, 1]
-col2 = data[:, 2]
+# Compute DiffPre and DiffPost
+diffpre = np.abs(100.0 - pred_ed1 * 100.0 / sim_diam)
+diffpost = np.abs(100.0 - pred_ed2 * 100.0 / sim_diam)
 
 # Difference: DiffPost - DiffPre
-diff = col2 - col1
+diff = diffpost - diffpre
 
-x = col1
+x = diffpre
 y = diff
 
 # tanh compression of Delta -> z in (-1, 1)
@@ -92,9 +96,9 @@ plt.plot(
 
 plt.xlabel(r"$|\varepsilon_{d}^{1}|$")
 plt.ylabel(r"$\Delta$")
-plt.yticks(np.linspace(-30,10, 3))
+plt.yticks(np.linspace(-30, 10, 3))
 
-plt.legend( loc="lower left", fontsize=14 )
+plt.legend(loc="lower left", fontsize=14)
 plt.grid(alpha=0.25)
 
 plt.rcParams['xtick.top'] = plt.rcParams['xtick.labeltop'] = True
