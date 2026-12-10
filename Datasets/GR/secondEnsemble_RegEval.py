@@ -5,9 +5,12 @@ import torch.nn as nn
 
 # =============================== CONFIG
 
-INPUT_FILE  = "selected_lowUncertainty_filtered_selection_reordenado_fxN.txt"
-#OUTPUT_FILE = "results_sel_lowUnc_filt_selection_reord_fxN_pre.txt"
-OUTPUT_FILE = "results_sel_lowUnc_filt_selection_reord_fxN_post.txt"
+reg_dirs = [
+    "../../Ensembles/Er2"
+]
+
+INPUT_FILE  = "selectedCases.txt"
+OUTPUT_FILE = "second_eval/eval_results.txt"
 
 BOUNDS = [
     [0.047, 0.8],
@@ -170,16 +173,6 @@ def evaluate_cases(cases,
 # =============================== MAIN
 if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-    #reg_dirs = [
-    #    "../../regimePrediction/10NN/grupoA",
-    #    "../../regimePrediction/10NN/grupoB"
-    #]
-	
-    reg_dirs = [
-        "../../regimePrediction/10NN_2da/grupoA",
-        "../../regimePrediction/10NN_2da/grupoB"
-    ]
 
     print("Loading Regimes Ensemble...")
     ensemble_reg = load_ensemble(reg_dirs, DNN_reg, device, is_reg=True)
