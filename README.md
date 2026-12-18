@@ -14,6 +14,17 @@ This repository supports the paper's methodology: high-fidelity Volume-of-Fluid 
 └── README.md
 ```
 
+## Conventions
+
+- **Regime class codes.** Every dataset column that carries a regime/class label (i.e. `Regime`, `class`, `Consensus_Class`, `Er1 regime`, …) uses the same numeric encoding:
+  - `0` = dripping (DR)
+  - `1` = widening jet (WJ)
+  - `2` = narrowing jet (NJ)
+
+  This is the order the three network output neurons follow (class 0, 1, 2) and the one used by the plotting scripts.
+- **Units.** The seven input variables are given in SI units: velocities `u_out`, `u_in` in m/s; viscosities `mu_out`, `mu_in` in Pa·s; radii `radius_in` in m (e.g. `1e-05` = 10 µm). Simulation result columns follow the same convention: droplet diameters (`D_maxD`, `D_avgD`, and the simulated diameters in the test/enrichment files) are in **meters** (e.g. `8.9e-05` ≈ 89 µm).
+- **Decimal comma.** Some files use a dot as the decimal separator, while others use a decimal comma (e.g., `2,059E-01`). The provided scripts and spreadsheets account for this inconsistency. However, be aware of it if you parse these files independently.
+
 ## Datasets
 
 All datasets are tab-separated text files with a header line. The seven input variables shared by every dataset are:
@@ -38,7 +49,8 @@ Dataset files additionally carry task-specific columns (e.g. `Regime` labels, dr
 | `SH4/` | *SH4* | Post-enrichment synthetic diameter set generated from *TD1* and filtered with the baseline regime ensemble; evaluated with both diameter ensembles. |
 | `SH5/` | *SH5* | Post-enrichment synthetic diameter set generated from *T2* and filtered with the retrained regime ensemble; evaluated with both diameter ensembles. |
 | `T2/` | *T2* | The enriched training dataset: original *O1* cases plus the new dripping, widening-jet and narrowing-jet cases from targeted VOF simulations. `trainingSet_regimes.txt` and `testSet_regimes.txt` carry the full simulation metrics and the `Regime` label per case. |
-| `GD/`, `GR/` | *GD*, *GR* | Independent test datasets with VOF ground truth: *GR* for regime classification (all regimes), *GD* for diameter prediction (dripping configurations). The simulated test configurations are described in the paper (Tables S1, S2). |
+| `GR/` | *GR* | Independent regime-classification test set (55 cases, all regimes; Table S1). `selectedCases.txt` lists the configurations (`Case`, `C_out`, `W_in`, `mu_in`, `mu_out`, `radius_in`); their VOF ground truth is the `Regime` label. The scripts `firstEnsemble_RegEval.py` / `secondEnsemble_RegEval.py` evaluate the baseline / retrained regime ensemble on these cases and write `first_eval/eval_results.txt` / `second_eval/eval_results.txt` (per-case predicted class, votes and class probabilities). |
+| `GD/` | *GD* | Independent diameter-prediction test set (171 dripping cases; Table S2). `selectedDrippingCases.txt` lists the configurations; their VOF ground truth is the simulated diameter. The scripts `firstEnsemble_DiamEval.py` / `secondEnsemble_DiamEval.py` evaluate the baseline / retrained diameter ensemble and write `first_eval/models_output_diamTest.txt` / `second_eval/models_output_diamTest.txt` (per-member predictions `NN_Ed1_*`/`NN_Ed2_*`, plus `Mean` and `Std`). |
 
 Each `Datasets/<name>/` folder also contains the evaluation scripts (`evaluate_synthCase*.py`, `*Ensemble_Eval_synthCase*.py`) that run the stored ensembles over the synthetic cases and produce the `models_output_*.txt` files consumed by the plotting scripts. The regime ensemble predicts one of three classes (dripping, narrowing jet, widening jet). The diameter ensemble predicts the droplet diameter for dripping cases.
 
